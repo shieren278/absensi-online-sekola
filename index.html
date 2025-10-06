@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Absensi Online - SMAN 1 Dramaga</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+        }
+        .bg-maroon-800 { background-color: #800000; }
+        .bg-maroon-700 { background-color: #990000; }
+        .bg-maroon-600 { background-color: #B20000; }
+        .text-maroon-800 { color: #800000; }
+        .border-maroon-800 { border-color: #800000; }
+        .gradient-bg {
+            background: linear-gradient(135deg, #4a0404, #800000);
+        }
+        .card {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease-in-out;
+        }
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .btn-primary {
+            background-color: #800000;
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #660000;
+        }
+        .input-field {
+            border-radius: 8px;
+            border: 1px solid #d1d5db;
+            padding: 0.75rem 1rem;
+            width: 100%;
+            transition: border-color 0.3s ease;
+        }
+        .input-field:focus {
+            outline: none;
+            border-color: #800000;
+            box-shadow: 0 0 0 2px rgba(128, 0, 0, 0.2);
+        }
+    </style>
+</head>
+<body class="antialiased text-slate-800">
+
+    <!-- Container Utama -->
+    <div id="app" class="min-h-screen flex items-center justify-center p-4 gradient-bg">
+
+        <!-- Halaman Login -->
+        <div id="loginPage" class="w-full max-w-md">
+            <div class="card p-8">
+                <div class="text-center mb-8">
+                    <h1 class="text-3xl font-bold text-maroon-800">Absensi Online</h1>
+                    <p class="text-slate-500 mt-2 font-semibold">SMAN 1 DRAMAGA</p>
+                </div>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label for="role" class="block text-sm font-medium text-slate-600 mb-1">Pilih Peran Anda</label>
+                        <select id="role" class="input-field bg-white">
+                            <option value="siswa">Siswa</option>
+                            <option value="guru">Guru</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+
+                    <!-- Input untuk Siswa & Guru -->
+                    <div id="userSelection">
+                        <label for="userName" class="block text-sm font-medium text-slate-600 mb-1">Pilih Nama Anda</label>
+                        <select id="userName" class="input-field bg-white"></select>
+                    </div>
+
+                    <!-- Input untuk Admin -->
+                    <div id="adminCredentials" class="hidden space-y-4">
+                        <div>
+                            <label for="adminUser" class="block text-sm font-medium text-slate-600 mb-1">Username</label>
+                            <input type="text" id="adminUser" class="input-field" placeholder="admin">
+                        </div>
+                        <div>
+                            <label for="adminPass" class="block text-sm font-medium text-slate-600 mb-1">Password</label>
+                            <input type="password" id="adminPass" class="input-field" placeholder="••••••••">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8">
+                    <button id="loginBtn" class="btn btn-primary w-full">Login</button>
+                </div>
+
+                <div class="mt-6 text-center text-xs text-slate-400 bg-slate-50 p-3 rounded-lg">
+                    <p class="font-bold">Informasi Login:</p>
+                    <p><span class="font-semibold">Siswa/Guru:</span> Cukup pilih nama Anda.</p>
+                    <p><span class="font-semibold">Admin:</span> Username: <span class="font-mono">admin</span>, Password: <span class="font-mono">admin123</span></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Container -->
+        <div id="dashboard" class="hidden w-full max-w-6xl">
+            <!-- Header -->
+            <header class="card p-4 mb-6 flex justify-between items-center">
+                <div>
+                    <h2 class="text-xl font-bold text-maroon-800">Dashboard Absensi</h2>
+                    <p id="welcomeMessage" class="text-slate-500"></p>
+                </div>
+                <button id="logoutBtn" class="btn bg-slate-200 text-slate-700 hover:bg-slate-300">
+                    <i class="fa fa-sign-out-alt mr-2"></i>Logout
+                </button>
+            </header>
+
+            <!-- Konten Dashboard akan di-render di sini -->
+            <main id="dashboardContent" class="space-y-6"></main>
+        </div>
+    </div>
+    
+    <!-- TEMPLATES FOR DASHBOARDS -->
+    <!-- Siswa Dashboard Template -->
+    <template id="siswa-dashboard">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Kolom Kiri: Absensi -->
+            <div class="md:col-span-2 space-y-6">
+                <div class="card p-6">
+                    <h3 class="text-lg font-bold mb-4 border-b pb-2">Absensi Harian</h3>
+                    <div class="text-center space-y-4">
+                         <p class="text-sm text-slate-500">Silakan lakukan absensi masuk atau pulang.</p>
+                         <div id="absensi-status" class="font-bold text-xl p-3 rounded-lg bg-slate-100">Status: Belum Absen</div>
+                         <div class="flex justify-center gap-4">
+                              <button id="absenMasukBtn" class="btn btn-primary w-1/2">
+                                  <i class="fa fa-camera mr-2"></i>Absen Masuk
+                              </button>
+                              <button id="absenPulangBtn" class="btn bg-orange-500 text-white w-1/2 hover:bg-orange-600" disabled>
+                                  <i class="fa fa-camera mr-2"></i>Absen Pulang
+                              </button>
+                         </div>
+                         <p class="text-xs text-slate-400 mt-2">Fitur selfie dan geotagging akan aktif secara otomatis.</p>
+                    </div>
+                </div>
+                 <div class="card p-6">
+                    <h3 class="text-lg font-bold mb-4 border-b pb-2">Pengajuan Izin/Sakit</h3>
+                    <form class="space-y-3">
+                        <select class="input-field bg-white">
+                            <option>Izin</option>
+                            <option>Sakit</option>
+                        </select>
+                        <textarea class="input-field" rows="3" placeholder="Tuliskan alasan Anda..."></textarea>
+                        <div>
+                            <label class="text-sm font-medium text-slate-600">Upload Surat (opsional)</label>
+                            <input type="file" class="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-maroon-50 file:text-maroon-700 hover:file:bg-maroon-100 mt-1"/>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-full">Ajukan</button>
+                    </form>
+                </div>
+            </div>
+            <!-- Kolom Kanan: Info -->
+            <div class="space-y-6">
+                <div class="card p-6">
+                    <h3 class="text-lg font-bold mb-4">Nilai & Riwayat</h3>
+                     <div class="text-center bg-green-100 text-green-800 p-4 rounded-lg">
+                        <i class="fas fa-award text-3xl mb-2"></i>
+                        <p class="font-bold">Hadir 15 Hari Berturut-turut!</p>
+                        <p class="text-xs">Badge "Siswa Rajin"</p>
+                    </div>
+                    <div class="mt-4 space-y-2">
+                        <h4 class="font-semibold">Riwayat Absensi (5 Terakhir):</h4>
+                        <ul class="text-sm text-slate-600 list-disc list-inside">
+                            <li>Senin, 06 Okt: <span class="font-semibold text-green-600">Hadir</span></li>
+                            <li>Jumat, 03 Okt: <span class="font-semibold text-green-600">Hadir</span></li>
+                            <li>Kamis, 02 Okt: <span class="font-semibold text-red-600">Alpa</span></li>
+                            <li>Rabu, 01 Okt: <span class="font-semibold text-green-600">Hadir</span></li>
+                            <li>Selasa, 30 Sep: <span class="font-semibold text-orange-500">Izin</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- Guru Dashboard Template -->
+    <template id="guru-dashboard">
+        <div class="card p-6">
+            <h3 class="text-lg font-bold mb-4 border-b pb-2">Daftar Hadir Digital - Kelas <span id="guru-kelas">XI IPA 1</span></h3>
+            <p class="text-sm text-slate-500 mb-4">Pelajaran: <span id="guru-mapel" class="font-semibold"></span></p>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left">
+                    <thead class="bg-slate-50 text-xs text-slate-700 uppercase">
+                        <tr>
+                            <th class="px-6 py-3">Nama Siswa</th>
+                            <th class="px-6 py-3">Status</th>
+                            <th class="px-6 py-3">Catatan</th>
+                            <th class="px-6 py-3">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="daftarHadirSiswa">
+                        <!-- Data siswa akan di-render di sini -->
+                    </tbody>
+                </table>
+            </div>
+            <div class="mt-6 text-right">
+                <button class="btn btn-primary"><i class="fab fa-whatsapp mr-2"></i>Kirim Laporan ke Ortu</button>
+            </div>
+        </div>
+    </template>
+
+    <!-- Admin Dashboard Template -->
+    <template id="admin-dashboard">
+       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Kolom Kiri: Monitoring -->
+            <div class="lg:col-span-2 space-y-6">
+                <div class="card p-6">
+                     <h3 class="text-lg font-bold mb-4">Monitoring Real-Time</h3>
+                     <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                         <div class="bg-green-100 p-4 rounded-lg">
+                             <p class="text-2xl font-bold text-green-800">125</p>
+                             <p class="text-sm text-green-600">Siswa Hadir</p>
+                         </div>
+                         <div class="bg-yellow-100 p-4 rounded-lg">
+                             <p class="text-2xl font-bold text-yellow-800">5</p>
+                             <p class="text-sm text-yellow-600">Siswa Terlambat</p>
+                         </div>
+                         <div class="bg-red-100 p-4 rounded-lg">
+                             <p class="text-2xl font-bold text-red-800">2</p>
+                             <p class="text-sm text-red-600">Siswa Alpa</p>
+                         </div>
+                         <div class="bg-blue-100 p-4 rounded-lg">
+                             <p class="text-2xl font-bold text-blue-800">10</p>
+                             <p class="text-sm text-blue-600">Guru Hadir</p>
+                         </div>
+                     </div>
+                </div>
+                 <div class="card p-6">
+                    <h3 class="text-lg font-bold mb-4">Rekap Laporan Bulanan</h3>
+                     <p class="text-sm text-slate-500 mb-4">Generate laporan kehadiran bulanan untuk siswa dan guru dalam format PDF atau Excel.</p>
+                     <div class="flex gap-4">
+                         <button class="btn bg-red-600 text-white flex-1 hover:bg-red-700"><i class="fa fa-file-pdf mr-2"></i>Download PDF</button>
+                         <button class="btn bg-green-600 text-white flex-1 hover:bg-green-700"><i class="fa fa-file-excel mr-2"></i>Download Excel</button>
+                     </div>
+                 </div>
+            </div>
+            <!-- Kolom Kanan: Konfirmasi Izin/Sakit -->
+            <div class="space-y-6">
+                 <div class="card p-6">
+                     <h3 class="text-lg font-bold mb-4">Konfirmasi Izin/Sakit Siswa</h3>
+                     <div id="izin-list" class="space-y-3">
+                        <!-- Daftar izin akan di-render oleh JavaScript -->
+                     </div>
+                 </div>
+            </div>
+       </div>
+    </template>
+    
+    <!-- Custom Modal/Alert -->
+    <div id="custom-alert" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-lg p-6 w-full max-w-sm text-center card">
+            <p id="alert-message" class="mb-4 text-slate-700"></p>
+            <button id="alert-ok-btn" class="btn btn-primary px-8">OK</button>
+        </div>
+    </div>
+
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // --- DOM ELEMENTS ---
+        const app = document.getElementById('app');
+        const loginPage = document.getElementById('loginPage');
+        const dashboard = document.getElementById('dashboard');
+        const roleSelect = document.getElementById('role');
+        const userSelection = document.getElementById('userSelection');
+        const userNameSelect = document.getElementById('userName');
+        const adminCredentials = document.getElementById('adminCredentials');
+        const loginBtn = document.getElementById('loginBtn');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const dashboardContent = document.getElementById('dashboardContent');
+        const welcomeMessage = document.getElementById('welcomeMessage');
+        const customAlert = document.getElementById('custom-alert');
+        const alertMessage = document.getElementById('alert-message');
+        const alertOkBtn = document.getElementById('alert-ok-btn');
+
+        // --- MOCK DATA ---
+        const data = {
+            siswa: [
+                'Keylla Shieren', 'Ratu Azzahra', 'Khumaira', 'Zavina Nur', 'Ahmad Budiman', 
+                'Siti Lestari', 'Dedi Kurniawan', 'Putri Amelia', 'Rizky Pratama', 'Cahya Ningrum'
+            ],
+            guru: [
+                { name: 'Pak Dodi', mapel: 'Informatika' },
+                { name: 'Bu Riza', mapel: 'Matematika' },
+                { name: 'Miss Dairotul', mapel: 'Bahasa Inggris' },
+                { name: 'Pak Hadi', mapel: 'Pendidikan Agama Islam' },
+                { name: 'Babeh Marda', mapel: 'Sejarah' }
+            ]
+        };
+        
+        const daftarSiswaKelas = data.siswa.map(nama => ({
+            name: nama,
+            status: Math.random() < 0.8 ? 'Hadir' : (Math.random() < 0.5 ? 'Sakit' : 'Alpa'),
+            catatan: ''
+        }));
+        
+        let pengajuanIzin = [
+            { id: 1, name: 'Putri Amelia', type: 'Sakit', reason: 'Demam tinggi, surat dokter terlampir.', file: true },
+            { id: 2, name: 'Dedi Kurniawan', type: 'Izin', reason: 'Acara keluarga mendadak.', file: false }
+        ];
+
+
+        // --- FUNCTIONS ---
+        const showAlert = (message) => {
+            alertMessage.textContent = message;
+            customAlert.classList.remove('hidden');
+        };
+
+        alertOkBtn.addEventListener('click', () => {
+            customAlert.classList.add('hidden');
+        });
+
+        const populateUserSelection = (role) => {
+            userNameSelect.innerHTML = '';
+            if (role === 'siswa') {
+                data.siswa.forEach(name => {
+                    const option = document.createElement('option');
+                    option.value = name;
+                    option.textContent = name;
+                    userNameSelect.appendChild(option);
+                });
+            } else if (role === 'guru') {
+                data.guru.forEach(guru => {
+                    const option = document.createElement('option');
+                    option.value = guru.name;
+                    option.textContent = guru.name;
+                    userNameSelect.appendChild(option);
+                });
+            }
+        };
+
+        const switchRoleView = (role) => {
+            if (role === 'admin') {
+                userSelection.classList.add('hidden');
+                adminCredentials.classList.remove('hidden');
+            } else {
+                userSelection.classList.remove('hidden');
+                adminCredentials.classList.add('hidden');
+                populateUserSelection(role);
+            }
+        };
+
+        const renderDashboard = (role, user) => {
+            dashboardContent.innerHTML = '';
+            let template;
+
+            if (role === 'siswa') {
+                template = document.getElementById('siswa-dashboard').content.cloneNode(true);
+                welcomeMessage.textContent = `Selamat datang, ${user}! Jangan lupa untuk absen hari ini.`;
+
+                dashboardContent.appendChild(template);
+                
+                // Siswa dashboard logic
+                const absenMasukBtn = dashboardContent.querySelector('#absenMasukBtn');
+                const absenPulangBtn = dashboardContent.querySelector('#absenPulangBtn');
+                const absensiStatus = dashboardContent.querySelector('#absensi-status');
+
+                absenMasukBtn.addEventListener('click', () => {
+                    showAlert('Absen Masuk Berhasil! Foto selfie dan lokasi Anda telah direkam.');
+                    absenMasukBtn.disabled = true;
+                    absenPulangBtn.disabled = false;
+                    absenMasukBtn.classList.add('bg-gray-400', 'cursor-not-allowed');
+                    absensiStatus.textContent = 'Status: Sudah Absen Masuk';
+                    absensiStatus.classList.remove('bg-slate-100');
+                    absensiStatus.classList.add('bg-green-100', 'text-green-800');
+                });
+                absenPulangBtn.addEventListener('click', () => {
+                    showAlert('Absen Pulang Berhasil! Sampai jumpa besok.');
+                    absenPulangBtn.disabled = true;
+                    absenPulangBtn.classList.add('bg-gray-400', 'cursor-not-allowed');
+                    absensiStatus.textContent = 'Status: Sesi Absen Selesai';
+                    absensiStatus.classList.remove('bg-green-100', 'text-green-800');
+                    absensiStatus.classList.add('bg-blue-100', 'text-blue-800');
+                });
+
+            } else if (role === 'guru') {
+                const guruData = data.guru.find(g => g.name === user);
+                template = document.getElementById('guru-dashboard').content.cloneNode(true);
+                welcomeMessage.textContent = `Selamat bertugas, ${user}!`;
+                template.querySelector('#guru-mapel').textContent = guruData.mapel;
+
+                const tableBody = template.getElementById('daftarHadirSiswa');
+                daftarSiswaKelas.forEach(siswa => {
+                    const row = document.createElement('tr');
+                    row.className = "bg-white border-b";
+                    row.innerHTML = `
+                        <td class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap">${siswa.name}</td>
+                        <td class="px-6 py-4">
+                            <select class="p-1 rounded border-slate-300 text-xs">
+                                <option ${siswa.status === 'Hadir' ? 'selected' : ''}>Hadir</option>
+                                <option ${siswa.status === 'Sakit' ? 'selected' : ''}>Sakit</option>
+                                <option ${siswa.status === 'Izin' ? 'selected' : ''}>Izin</option>
+                                <option ${siswa.status === 'Alpa' ? 'selected' : ''}>Alpa</option>
+                            </select>
+                        </td>
+                        <td class="px-6 py-4">
+                            <input type="text" placeholder="Tambah catatan..." class="p-1 border-slate-300 rounded text-xs w-full">
+                        </td>
+                         <td class="px-6 py-4">
+                            <button class="text-blue-600 text-xs hover:underline">Simpan</button>
+                        </td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+                
+                dashboardContent.appendChild(template);
+
+            } else if (role === 'admin') {
+                template = document.getElementById('admin-dashboard').content.cloneNode(true);
+                welcomeMessage.textContent = `Selamat datang, Admin! Anda memiliki akses penuh.`;
+                
+                const izinListContainer = template.querySelector('#izin-list');
+                izinListContainer.innerHTML = ''; // Clear placeholder
+
+                if (pengajuanIzin.length > 0) {
+                    pengajuanIzin.forEach(izin => {
+                        const izinCard = document.createElement('div');
+                        izinCard.className = 'p-3 border rounded-lg bg-slate-50 transition-opacity duration-500';
+                        izinCard.dataset.id = izin.id;
+                        izinCard.innerHTML = `
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <p class="font-bold">${izin.name} - <span class="font-normal text-sm ${izin.type === 'Sakit' ? 'text-orange-600' : 'text-blue-600'}">${izin.type}</span></p>
+                                    <p class="text-xs text-slate-500 mt-1">${izin.reason}</p>
+                                </div>
+                                ${izin.file ? '<button class="text-xs text-blue-500 hover:underline whitespace-nowrap ml-2" onclick="showAlert(\'Menampilkan surat izin dari ' + izin.name + '...\')"><i class="fa fa-paperclip mr-1"></i>Lihat Surat</button>' : ''}
+                            </div>
+                            <div class="text-right mt-3 space-x-2">
+                                <button class="btn-konfirmasi setujui text-xs bg-green-500 text-white px-3 py-1 rounded hover:bg-green-600">Setujui</button>
+                                <button class="btn-konfirmasi tolak text-xs bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600">Tolak</button>
+                            </div>
+                        `;
+                        izinListContainer.appendChild(izinCard);
+                    });
+                } else {
+                     izinListContainer.innerHTML = `<p class="text-sm text-slate-500 text-center py-4">Tidak ada pengajuan izin saat ini.</p>`;
+                }
+
+                dashboardContent.appendChild(template);
+
+                // Add event listeners for the new buttons
+                dashboardContent.querySelectorAll('.btn-konfirmasi').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const card = e.target.closest('.p-3.border');
+                        const id = parseInt(card.dataset.id);
+                        const action = e.target.classList.contains('setujui') ? 'disetujui' : 'ditolak';
+                        const student = pengajuanIzin.find(p => p.id === id);
+                        
+                        showAlert(`Pengajuan dari ${student.name} telah ${action}.`);
+                        
+                        // Remove from data array
+                        pengajuanIzin = pengajuanIzin.filter(p => p.id !== id);
+
+                        card.style.opacity = '0';
+                        setTimeout(() => {
+                             card.remove();
+                             const listContainer = dashboardContent.querySelector('#izin-list');
+                             if (listContainer && listContainer.children.length === 0) {
+                                 listContainer.innerHTML = `<p class="text-sm text-slate-500 text-center py-4">Tidak ada pengajuan izin saat ini.</p>`;
+                             }
+                        }, 500);
+                    });
+                });
+            }
+            
+            loginPage.classList.add('hidden');
+            dashboard.classList.remove('hidden');
+        };
+
+        // --- EVENT LISTENERS ---
+        roleSelect.addEventListener('change', (e) => {
+            switchRoleView(e.target.value);
+        });
+
+        loginBtn.addEventListener('click', () => {
+            const role = roleSelect.value;
+            let user = null;
+            let isValid = false;
+
+            if (role === 'admin') {
+                const adminUser = document.getElementById('adminUser').value;
+                const adminPass = document.getElementById('adminPass').value;
+                if (adminUser === 'admin' && adminPass === 'admin123') {
+                    user = 'Admin';
+                    isValid = true;
+                } else {
+                    showAlert('Username atau Password Admin salah!');
+                }
+            } else {
+                user = userNameSelect.value;
+                isValid = true;
+            }
+
+            if (isValid) {
+                renderDashboard(role, user);
+            }
+        });
+
+        logoutBtn.addEventListener('click', () => {
+            dashboard.classList.add('hidden');
+            loginPage.classList.remove('hidden');
+            document.getElementById('adminUser').value = '';
+            document.getElementById('adminPass').value = '';
+        });
+
+        // --- INITIALIZATION ---
+        switchRoleView('siswa'); // Set default view to 'Siswa'
+    });
+    </script>
+</body>
+</html>
+
